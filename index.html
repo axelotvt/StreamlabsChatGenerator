@@ -1,417 +1,253 @@
-
-
-
-<!DOCTYPE html>
-<html lang="en">
+<!doctype html>
+<html lang="es">
 <head>
-  <meta charset="UTF-8" />
-  <title>Chat Overlay Generator</title>
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-
-  <style>
-    * {
-      box-sizing: border-box;
-      font-family: system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
-    }
-
-    body {
-      margin: 0;
-      background: #0f1220;
-      color: #fff;
-      display: grid;
-      grid-template-columns: 360px 1fr;
-      height: 100vh;
-    }
-
-    .controls {
-      padding: 16px;
-      overflow-y: auto;
-      background: #161a33;
-      border-right: 1px solid #2a2f55;
-    }
-
-    .control {
-      margin-bottom: 14px;
-    }
-
-    label {
-      display: block;
-      font-size: 0.85rem;
-      margin-bottom: 4px;
-      opacity: 0.85;
-    }
-
-    input, button {
-      width: 100%;
-      padding: 8px;
-      border-radius: 6px;
-      border: none;
-    }
-
-    button {
-      margin-top: 8px;
-      background: #5f7cff;
-      color: #fff;
-      font-weight: bold;
-      cursor: pointer;
-    }
-
-    button:hover {
-      background: #738cff;
-    }
-
-    .preview iframe {
-      width: 100%;
-      height: 100%;
-      border: none;
-    }
-
-    hr {
-      border: none;
-      border-top: 1px solid #2a2f55;
-      margin: 16px 0;
-    }
-  </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Generador de chat para Streamlabs</title>
+<meta name="claude:search" content="Generador de chatbox para Streamlabs con vista previa en vivo. Permite elegir estilos, colores, animaciones y partículas, y exporta el HTML y el CSS.">
+<style>
+:root{--bg:#f1eefb;--card:#fff;--tx:#211b38;--ln:#d5cdee;--ac:#6b3df0;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#15112a;--card:#201a3d;--tx:#eeeaff;--ln:#3a3163;--ac:#a58bff}}
+:root[data-theme=dark]{--bg:#15112a;--card:#201a3d;--tx:#eeeaff;--ln:#3a3163;--ac:#a58bff}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--tx);font:14px system-ui,sans-serif}
+main{display:grid;grid-template-columns:320px minmax(0,1fr);gap:16px;padding:16px;max-width:1200px;margin:auto}
+@media(max-width:760px){main{grid-template-columns:minmax(0,1fr)}}
+h1{font-size:20px;margin:0 0 12px}
+section{background:var(--card);border:1px solid var(--ln);border-radius:14px;padding:14px;margin-bottom:12px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+button,select,input,textarea{font:inherit;color:inherit}
+button{background:none;border:1px solid var(--ln);border-radius:8px;padding:7px 11px;cursor:pointer}
+button.on,button.main{background:var(--ac);border-color:var(--ac);color:var(--card)}
+label{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:7px 0}
+select{background:var(--card);border:1px solid var(--ln);border-radius:6px;padding:4px;max-width:170px}
+iframe{width:100%;height:520px;border:0;border-radius:14px;display:block;background:linear-gradient(160deg,#27325c,#4b2a5e 55%,#152a33)}
+textarea{width:100%;height:170px;background:var(--bg);border:1px solid var(--ln);border-radius:8px;font:12px monospace;padding:8px}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
+</style>
 </head>
-
 <body>
-
-<div class="controls">
-  <h2>Chat Generator</h2>
-
-  <div class="control">
-    <label>Background color (preview only)</label>
-    <input type="color" id="bgColor" value="#000000">
-  </div>
-
-  <div class="control">
-    <label>Text color (preview only)</label>
-    <input type="color" id="textColor" value="#ffffff">
-  </div>
-
-  <div class="control">
-    <label>Message color</label>
-    <input type="color" id="messageColor" value="#2d3436">
-  </div>
-
-  <div class="control">
-    <label>Username background</label>
-    <input type="color" id="userBg" value="#0097e6">
-  </div>
-
-  <div class="control">
-    <label>Message background</label>
-    <input type="color" id="messageBg" value="#66ee99">
-  </div>
-
-  <div class="control">
-    <label>Font size</label>
-    <input type="number" id="fontSize" value="28">
-  </div>
-
-<div class="control">
-  <label>Font import (optional)</label>
-  <input
-    id="fontImport"
-    placeholder="@import url('https://fonts.googleapis.com/css2?family=Teko:wght@300..700&display=swap');"
-  >
+<main>
+<div>
+<h1>Generador de chat para Streamlabs</h1>
+<section><div class="chips" id="presets"></div></section>
+<section id="controls"></section>
 </div>
-
-<div class="control">
-  <label>Font family CSS</label>
-  <input
-    id="fontFamilyCSS"
-    value='"Teko", sans-serif'
-    placeholder='"Teko", sans-serif'
-  >
+<div>
+<iframe id="view" title="Vista previa del chat"></iframe>
+<div class="row"><button id="add">Enviar mensaje de prueba</button><button id="replay">Repetir animaciones</button></div>
+<section id="outs"></section>
+<p id="status" role="status"></p>
+<p>En Streamlabs: Chat Box → activa Custom HTML/CSS → pega cada código en su pestaña y guarda.</p>
 </div>
-
-
-  <div class="control">
-    <label>Top image URL</label>
-    <input id="topImage" value="https://i.imgur.com/ozpwiJC.png">
-  </div>
-
-  <hr>
-
-  <button id="spamOnce">Add message</button>
-  <button id="downloadCSS">Download CSS</button>
-  <button id="downloadHTML">Download HTML</button>
-</div>
-
-<div class="preview">
-  <iframe id="preview" src="preview.html"></iframe>
-</div>
-
+</main>
 <script>
-/* =========================
-   DOM refs
-========================= */
-const iframe = document.getElementById("preview");
-
-/* =========================
-   Font preview + export
-========================= */
-function applyFontPreview() {
-  const doc = iframe.contentWindow.document;
-  if (!doc) return;
-
-  const importValue = fontImport.value.trim();
-  const familyValue = fontFamilyCSS.value.trim();
-
-  // Inject @import into preview iframe
-  if (importValue) {
-    let style = doc.getElementById("font-import-style");
-    if (!style) {
-      style = doc.createElement("style");
-      style.id = "font-import-style";
-      doc.head.appendChild(style);
-    }
-    style.textContent = importValue;
-  }
-
-  // Set CSS variable
-  if (familyValue) {
-    doc.documentElement.style.setProperty("--font-family", familyValue);
-  }
-}
-
-function getFontExportCSS() {
-  const importValue = fontImport.value.trim();
-  return importValue ? importValue + "\n\n" : "";
-}
-
-/* =========================
-   Helpers
-========================= */
-function setVar(name, value) {
-  iframe.contentWindow.document.documentElement.style.setProperty(name, value);
-}
-
-function downloadFile(name, content) {
-  const blob = new Blob([content], { type: "text/plain" });
-  const a = document.createElement("a");
-  a.href = URL.createObjectURL(blob);
-  a.download = name;
-  a.click();
-  URL.revokeObjectURL(a.href);
-}
-
-/* =========================
-   Preview bindings
-========================= */
-iframe.addEventListener("load", () => {
-  const doc = iframe.contentWindow.document;
-
-  // Initial font apply
-  applyFontPreview();
-
-  // Font inputs
-  fontImport.oninput = applyFontPreview;
-  fontFamilyCSS.oninput = applyFontPreview;
-
-  bgColor.oninput = e =>
-    doc.body.style.background = e.target.value;
-
-  textColor.oninput = e =>
-    doc.body.style.color = e.target.value;
-
-  messageColor.oninput = e =>
-    setVar("--message-color", e.target.value);
-
-  fontSize.oninput = e =>
-    doc.body.style.fontSize = `${e.target.value}px`;
-
-  userBg.oninput = e => setVar("--username-bg", e.target.value);
-  messageBg.oninput = e => setVar("--message-bg", e.target.value);
-  topImage.oninput = e =>
-    setVar("--top-image", `url("${e.target.value}")`);
-
-  spamOnce.onclick = () => iframe.contentWindow.addMessage();
-});
-/* -------------------------
-   Export CSS
--------------------------- */
-downloadCSS.onclick = () => {
-  const doc = iframe.contentWindow.document;
-  const styles = getComputedStyle(doc.documentElement);
-
-  const css = `
-${getFontExportCSS()}
-
-:root {
-  --username-bg: ${styles.getPropertyValue("--username-bg").trim()};
-  --message-bg: ${styles.getPropertyValue("--message-bg").trim()};
-  --message-color: ${styles.getPropertyValue("--message-color").trim()};
-  --font-family: ${styles.getPropertyValue("--font-family").trim()};
-  --top-image: ${styles.getPropertyValue("--top-image").trim()};
-  --border-color: #000000;
-}
-* {
-    box-sizing: border-box;
-}
-
-html, body {
-    height: 100%;
-    overflow: hidden;
-}
-
-body {
-  
-    background: {background_color};
-    font-family: var(--font-family);
-    font-weight: 700;
-    font-size: {font_size};
-    line-height: .5em;
-    color: {text_color};
-}
-
-#log>div {
-    animation: fadeInRight .3s ease forwards, fadeOut 0.5s ease {message_hide_delay} forwards;
-    -webkit-animation: fadeInRight .3s ease forwards, fadeOut 0.5s ease {message_hide_delay} forwards;
-}
-
-.colon {
-    display: none;
-}
-
-#log {
-    position: absolute;
-    bottom: 0;
-    left: 0;
-    padding: 0 10px 10px;
-    width: 100%;
-}
-
-#log>div {
-}
-
-#log>div.deleted {
-    visibility: hidden;
-}
-
-#log .emote {
-  	background-repeat: no-repeat;
-    background-position: center;
-    background-size: contain;
-    padding: 0.4em 0.2em;
-    position: relative;
-}
-
-#log .emote img {
-    display: inline-block;
-    height: 1em;
-    opacity: 0;
-}
-
-#log .messagebox,#log .meta {
-  
-    vertical-align: top;
-    display: table-cell;
-    padding-bottom: 0.1em;
-}
-
-
-
-#log .userbox {
-  	display: inline;
-   	background: var(--username-bg);
-  	border-radius: 0px 15px 15px 15px;
-    padding: 0.8em;
-    white-space: nowrap;
-    text-overflow: ellipsis;
-    overflow: hidden;
-    border: 3px solid var(--border-color);
-  	box-shadow: 3px 3px 0px var(--border-color);
-}
-
-#log .userbox::after {
-  content: '';
-  display: inline-block;
-  position: relative;
-  left: 1%;
-  bottom: 20;
-  width: 3.85rem;
-  height: 5rem;
-  margin: -1.5rem 0 0 0; 
-  background: var(--top-image) no-repeat center left;
-  background-size: contain;
-}
-#log .messagebox {/*mensaje*/
-    position: relative;
-   	left: 10%;
-  	color:var(--message-color);
-  	background: var(--message-bg);
-  	padding: 1em 1em 0.8em 0.8em;
-  	border-radius: 15px 15px 15px 15px;
-    word-wrap: break-word;
-    width: 90%;
-  	border: 3px solid var(--border-color);
-   	box-shadow: 3px 3px 0px var(--border-color);
-  
-}
-#log .messagebox:after {/*mensaje*/
-  	content: '';
-  	position: absolute;
-  	left: 0;
-		top: 50%;
-		width: 10;
-		height: 0;
-		border: 31px solid transparent;
-		border-right-color: var(--message-bg);
-		border-left: 0;
-		border-top: 0;
-		margin-top: -15.5px;
-		margin-left: -31px;
-}
-.badge {
-  
-    display: inline-block;
-    margin-right: 0.2m;
-    position: relative;
-    height: 1em;
-    vertical-align: middle;
-    top: -0.1em;
-}
-
-.name {
-    margin-left: 0.2em;
-}
-
-    
-    `.trim();
-
-  downloadFile("css.txt", css);
+const $=id=>document.getElementById(id);
+const FONTS=['Fredoka','Quicksand','Orbitron','VT323','Rajdhani','Share Tech Mono','MedievalSharp','Bangers','Chakra Petch','Pixelify Sans','Nunito','Cinzel','Righteous','Bungee','Chewy','Anton','Roboto'];
+const P=(font,nameBg,nameTx,msgBg,msgTx,border,glow,shape,enter,boxfx,namefx,fx,deco)=>({font,nameBg,nameTx,msgBg,msgTx,border,glow,shape,enter,boxfx,namefx,fx,deco});
+const PRESETS={
+ Kawaii:P('Fredoka','#ff7eb6','#ffffff','#fff0f7','#8a2456','#ffb3d4','#ff7eb6','burbuja','pop','flotar','rebote','corazones','🎀'),
+ Pastel:P('Quicksand','#c7b8ff','#35285f','#e4fbf4','#31485a','#ffd6c2','#c7b8ff','redondo','subir','ninguno','ninguno','burbujas','🌸'),
+ Neon:P('Orbitron','#14002b','#00f0ff','#0d0221','#ffffff','#ff2bd6','#00f0ff','redondo','derecha','pulso','brillo','ninguno',''),
+ CRT:P('VT323','#062b12','#7dff9b','#031a0b','#b6ffc6','#2f8f4a','#39ff6a','cuadrado','crt','scan','glitch','ninguno',''),
+ Gamer:P('Rajdhani','#e8173d','#ffffff','#14161f','#f2f4ff','#e8173d','#ff3355','cortado','derecha','destello','ninguno','chispas','🎮'),
+ Matrix:P('Share Tech Mono','#000000','#00ff41','#000a02','#8dffa8','#00ff41','#00ff41','cuadrado','crt','pulso','glitch','matrix',''),
+ Medieval:P('MedievalSharp','#5a2d0c','#ffe6a3','#ead7a4','#3b2208','#8b5a1e','#d4a03c','pergamino','subir','ninguno','ninguno','ninguno','⚔️'),
+ 'Anime acción':P('Bangers','#ffd400','#111111','#ffffff','#111111','#111111','#ff3b00','cortado','espadazo','temblor','ninguno','ninguno','💥'),
+ Industrial:P('Chakra Petch','#f2b705','#1b1b1b','#363d45','#f3f5f7','#8d969f','#ffb000','metal','transformer','ninguno','ninguno','engranes',''),
+ Monstruo:{...P('Pixelify Sans','#d93a3a','#ffffff','#fbfbf4','#222831','#2f3b52','#ffcc00','dialogo','pop','ninguno','rebote','ninguno','⚡'),bw:6},
+ 'Bosque animal':P('Nunito','#8a5a36','#fff6dc','#fff8e1','#5b4632','#8fcf7a','#7cc46a','redondo','pop','flotar','ninguno','hojas',''),
+ 'Épico':P('Cinzel','#1d4b3a','#f7e29c','#0e1f2b','#f4efd8','#c9a449','#ffd76a','cortado','subir','destello','brillo','estrellas','🗡️'),
+ Lucia:P('Righteous','#ff2e93','#ffffff','#2a1147','#fff2f8','#ff77c8','#ff9a3c','atardecer','derecha','destello','ninguno','ninguno','🌴'),
+ Galleta:P('Chewy','#5b3018','#ffe9c4','#e3ac62','#3d1f0b','#b9752f','#8a5226','galleta','pop','ninguno','rebote','migas','🍪'),
+ Rebelde:P('Anton','#ffffff','#0b0b0b','#0b0b0b','#ffffff','#ffffff','#e50914','rebelde','tajada','ninguno','ninguno','ninguno','★')
 };
+const OPT={
+ font:['Tipografía',FONTS],
+ shape:['Forma de la caja',['redondo','burbuja','cuadrado','cortado','pergamino','metal','dialogo','atardecer','bloque','galleta','rebelde']],
+ enter:['Entrada',['derecha','subir','pop','impacto','crt','espadazo','transformer','giro3d','tajada']],
+ boxfx:['Efecto de la caja',['ninguno','flotar','pulso','temblor','destello','scan','arcoiris','inclinar']],
+ namefx:['Efecto del nombre',['ninguno','rebote','brillo','arcoiris','glitch']],
+ fx:['Partículas',['ninguno','corazones','burbujas','chispas','matrix','engranes','hojas','estrellas','cubo','migas']]
+};
+const COLORS={nameBg:'Fondo del nombre',nameTx:'Texto del nombre',msgBg:'Fondo del mensaje',msgTx:'Texto del mensaje',border:'Borde',glow:'Brillo y partículas'};
+const RANGES={size:['Tamaño de letra',12,40,18],bw:['Grosor del borde',0,6,2],rad:['Redondez',0,30,16],alpha:['Opacidad de la caja',0,100,95]};
+let s={...PRESETS.Kawaii,size:18,bw:2,rad:16,alpha:95,twitch:false,hide:true};
 
-/* -------------------------
-   Export HTML
--------------------------- */
-downloadHTML.onclick = () => {
-  const html = `
-<!-- item will be appened to this layout -->
+const rgba=(h,a)=>`rgba(${[1,3,5].map(i=>parseInt(h.substr(i,2),16))},${a/100})`;
+const ENTER={tajada:'0%{opacity:0;transform:translateX(-70px) skewX(-30deg) scale(.5)}60%{opacity:1;transform:translateX(8px) skewX(10deg) scale(1.08)}80%{transform:skewX(-4deg)}',giro3d:'0%{opacity:0;transform:perspective(600px) translateZ(-500px) rotateY(-180deg)}70%{opacity:1;transform:perspective(600px) translateZ(50px) rotateY(12deg)}',transformer:'0%,50%{transform:translateY(-4px)}70%{transform:translateY(2px)}',espadazo:'0%,40%{transform:translate(-8px,4px)}',derecha:'from{opacity:0;transform:translateX(60px)}',subir:'from{opacity:0;transform:translateY(30px)}',pop:'0%{opacity:0;transform:scale(.3)}70%{transform:scale(1.08)}',impacto:'0%{opacity:0;transform:scale(2.2) rotate(-6deg)}60%{opacity:1;transform:scale(.92) rotate(2deg)}80%{transform:translateX(6px)}',crt:'0%{opacity:0;transform:scaleY(.02) scaleX(1.2)}60%{opacity:1;transform:scaleY(.05)}'};
+
+ENTER.derretir=[[0,Array(8).fill(-20)],[50,[40,95,20,70,110,30,85,50]],[100,Array(8).fill(140)]].map(([p,ys])=>`${p}%{clip-path:polygon(0 -40%,100% -40%,${ys.map((y,i)=>`${(8-i)*12.5}% ${y}%,${(7-i)*12.5}% ${y}%`).join()})}`).join('');
+
+function css(){
+ const c=s,shape={redondo:`border-radius:${c.rad}px;`,burbuja:`border-radius:${c.rad}px;border-top-left-radius:2px;`,cuadrado:'border-radius:0;',cortado:'clip-path:polygon(12px 0,100% 0,100% calc(100% - 12px),calc(100% - 12px) 100%,0 100%,0 12px);',hud:'border-radius:0;',bloque:'border-radius:6px;margin-right:8px;margin-bottom:8px;',rebelde:'border-radius:0;',galleta:'border-radius:26px;',atardecer:'border-radius:4px 22px;',dialogo:'border-style:double;border-radius:10px;',metal:'border-radius:3px;padding-top:16px;',pergamino:'border-style:double;border-radius:4px 18px;'}[c.shape];
+ const bgx=c.shape=='pergamino'?',radial-gradient(ellipse,transparent 60%,rgba(90,50,10,.35))':c.boxfx=='scan'?',repeating-linear-gradient(transparent 0 2px,rgba(0,0,0,.35) 2px 4px)':'';
+ const boxAnim={inclinar:'inclinar 4s ease-in-out infinite',flotar:'flotar 3s ease-in-out infinite',pulso:'pulso 1.6s ease-in-out infinite',temblor:'temblor .4s linear .35s 2',arcoiris:'matiz 4s linear infinite',scan:'parpadeo .15s steps(2) infinite'}[c.boxfx];
+ const nameAnim={rebote:'rebote 1.2s ease-in-out infinite',brillo:'brillo 1.5s ease-in-out infinite',arcoiris:'matiz 3s linear infinite',glitch:'glitch 1.8s steps(2) infinite'}[c.namefx];
+ let out=`@import url('https://fonts.googleapis.com/css?family=${c.font.replace(/ /g,'+')}');
+* { box-sizing: border-box; }
+html, body { height: 100%; overflow: hidden; }
+body { margin: 0; background: transparent; font-family: '${c.font}', sans-serif; font-size: ${c.size}px; line-height: 1.4; color: ${c.msgTx}; }
+#log { position: absolute; bottom: 0; left: 0; width: 100%; padding: 0 16px 16px; }
+#log>div { position: relative; margin-top: 14px; animation: entrar .45s ease backwards${c.hide?', salir .5s ease {message_hide_delay} forwards':''}; }
+#log>div.deleted { display: none; }
+.colon { display: none; }
+.badge { height: 1em; margin-right: .2em; vertical-align: middle; }
+#log .emote img { height: 1.4em; vertical-align: middle; }
+#log .meta { display: inline-block; position: relative; z-index: 1; margin-left: 10px; margin-bottom: -6px; padding: 2px 12px; background: ${c.nameBg}; border: ${c.bw}px solid ${c.border}; border-radius: ${Math.min(c.rad,14)}px;${c.twitch?'':` color: ${c.nameTx} !important;`} }
+#log .name { display: inline-block;${nameAnim?` animation: ${nameAnim};`:''} }
+${c.deco?`#log .name::after { content: ' ${c.deco}'; }\n`:''}#log .message { display: block; position: relative; overflow: hidden; word-wrap: break-word; padding: 12px 16px; background-color: ${rgba(c.msgBg,c.alpha)}; background-image: linear-gradient(transparent,transparent)${bgx}; border: ${c.bw}px solid ${c.border}; box-shadow: 0 0 10px ${rgba(c.glow,60)}; ${shape}${boxAnim?` animation: ${boxAnim};`:''} }
+${c.boxfx=='destello'?`#log .message::after { content: ''; position: absolute; top: 0; bottom: 0; width: 40px; left: -60px; background: rgba(255,255,255,.4); transform: skewX(-20deg); animation: destello 2.5s infinite; }\n`:''}`;
+ const k={entrar:ENTER[c.enter],salir:'to{opacity:0;transform:translateX(-40px);visibility:hidden}',flotar:'50%{transform:translateY(-5px)}',pulso:`50%{box-shadow:0 0 26px ${c.glow},inset 0 0 12px ${rgba(c.glow,50)}}`,temblor:'25%{transform:translateX(-5px)}75%{transform:translateX(5px)}',matiz:'to{filter:hue-rotate(360deg)}',parpadeo:'50%{opacity:.93}',destello:'40%,100%{left:120%}',rebote:'50%{transform:translateY(-3px)}',brillo:`50%{text-shadow:0 0 6px ${c.glow},0 0 16px ${c.glow}}`,glitch:`90%{transform:translateX(2px);text-shadow:-3px 0 #f0f,3px 0 #0ff}`};
+ if(c.fx!='ninguno'){
+  const ch={corazones:'♥',burbujas:'',chispas:'✦',matrix:'ｱ0ﾈ1',accion:'ドン!',engranes:'⚙︎',hojas:'🍃',estrellas:'✦',fuego:'',migas:''}[c.fx];
+  out+=`.fx { position: absolute; inset: 0; pointer-events: none; z-index: 2; }
+.fx i { position: absolute; bottom: 0; font-style: normal; color: ${c.glow}; opacity: 0; }
+.fx i::before { content: '${ch}'; }
+${[8,27,49,68,88].map((x,i)=>`.fx i:nth-child(${i+1}) { left: ${x}%; animation-delay: ${i*.37}s; }`).join('\n')}
+`;
+  if(c.fx=='corazones'||c.fx=='chispas')out+='.fx i { animation: subirfx 2.2s ease-out infinite; }\n';
+  if(c.fx=='burbujas')out+=`.fx i { width: 14px; height: 14px; border: 2px solid ${c.glow}; border-radius: 50%; background: rgba(255,255,255,.4); animation: subirfx 2.8s ease-in infinite; }\n.fx i:nth-child(even) { width: 9px; height: 9px; }\n`;
+  if(c.fx=='matrix')out+='.fx i { top: 0; width: 1em; word-break: break-all; line-height: 1; font-size: .7em; animation: caer 1.8s linear infinite; }\n';
+  if(c.fx=='accion'){out+=`.fx::before { content: ''; position: absolute; inset: -20px 0; background: repeating-conic-gradient(from 0deg, ${c.glow} 0 2deg, transparent 2deg 11deg); -webkit-mask: radial-gradient(transparent 30%, #000 75%); mask: radial-gradient(transparent 30%, #000 75%); opacity: 0; animation: golpe .9s ease-out; }
+.fx::after { content: ''; position: absolute; left: -10%; top: 50%; width: 120%; height: 4px; background: #fff; box-shadow: 0 0 12px ${c.glow}; opacity: 0; animation: tajo .5s ease-out .2s; }
+.fx i { display: none; }
+.fx i:last-child { display: block; left: auto; right: 0; bottom: auto; top: 0; font-size: 1.5em; white-space: nowrap; -webkit-text-stroke: 1px #000; animation: golpe 1.4s ease-out forwards; }\n`;k.golpe='0%{opacity:0;transform:scale(2)}20%,60%{opacity:1;transform:scale(1) rotate(-8deg)}100%{opacity:0}';k.tajo='0%{opacity:1;transform:rotate(-8deg) scaleX(0)}70%{opacity:1;transform:rotate(-8deg) scaleX(1)}100%{opacity:0;transform:rotate(-8deg)}';}
+  else if(c.fx=='matrix')k.caer='20%{opacity:.8}100%{opacity:0;transform:translateY(30px)}';
+  else k.subirfx='20%{opacity:1}100%{opacity:0;transform:translateY(-75px) rotate(25deg)}';
+ }
+ if(c.enter=='espadazo'){
+  const wipe='corte .3s cubic-bezier(.7,0,.2,1)';
+  out+=`#log .meta { animation: ${wipe} backwards; }
+#log .message { animation: ${wipe} .08s backwards, ${boxAnim||'temblor .25s linear .38s 2'}; }
+#log>div::after { content: ''; position: absolute; left: -5%; top: 55%; width: 110%; height: 7px; background: linear-gradient(90deg, transparent, ${c.glow} 30%, #fff 85%, transparent); filter: drop-shadow(0 0 6px ${c.glow}); pointer-events: none; z-index: 3; opacity: 0; animation: hoja .48s ease-out; }
+.fx::after { display: none; }
+`;
+  k.corte='0%{clip-path:polygon(-10% -30%,-10% -30%,-30% 130%,-30% 130%);filter:brightness(3)}100%{clip-path:polygon(-10% -30%,140% -30%,120% 130%,-30% 130%);filter:brightness(1)}';
+  k.hoja='0%{opacity:1;transform:rotate(-9deg) translateX(-100%) scaleY(1.8)}60%{opacity:1;transform:rotate(-9deg) translateX(0)}100%{opacity:0;transform:rotate(-9deg) translateX(8%) scaleY(.1)}';
+ }
+ if(c.shape=='metal')out+=`#log .message::before { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 5px; background: repeating-linear-gradient(45deg, ${c.glow} 0 8px, #111 8px 16px); }\n`;
+ if(c.enter=='transformer'){
+  out+=`#log .meta { animation: placa .45s steps(5) backwards; }\n#log .message { transform-origin: top center; animation: armar .8s cubic-bezier(.6,0,.3,1.3) .2s backwards${boxAnim?', '+boxAnim:''}; }\n`;
+  k.placa='from{opacity:0;transform:perspective(400px) rotateY(100deg) translateY(-18px)}';
+  k.armar='0%{transform:scale(0,.08);filter:brightness(2.5)}30%{transform:scale(1,.08)}55%{transform:perspective(500px) rotateX(-75deg)}80%{transform:perspective(500px) rotateX(18deg)}100%{transform:none;filter:brightness(1)}';
+ }
+ if(['engranes','hojas','estrellas'].includes(c.fx)){
+  const [anim,frames]={engranes:['giro 4s linear','to{transform:rotate(360deg)}'],hojas:['mecer 2.5s ease-in-out','50%{transform:rotate(30deg) translateY(3px)}'],estrellas:['titilar 1.6s ease-in-out','50%{opacity:.25;transform:scale(.6)}']}[c.fx];
+  out+=`.fx i { display: none; }\n.fx i:nth-child(-n+2) { display: block; opacity: 1; left: auto; bottom: auto; top: 0; right: 6px; font-size: 1.8em; line-height: 1; animation: ${anim} infinite; }\n.fx i:nth-child(2) { top: .5em; right: ${Math.round(c.size*1.7)+6}px; font-size: 1.2em; animation-direction: reverse; }\n`;
+  k[anim.split(' ')[0]]=frames;
+ }
+ if(c.shape=='dialogo'&&c.boxfx!='destello'){
+  out+=`#log .message::after { content: '▼'; position: absolute; right: 10px; bottom: 2px; font-size: .6em; animation: flecha 1s steps(2) infinite; }\n`;
+  k.flecha='50%{opacity:0}';
+ }
+ if(c.shape=='atardecer')out+=`#log .meta { background: linear-gradient(90deg, ${c.nameBg}, ${c.glow}); text-shadow: 0 1px 3px rgba(0,0,0,.6); }\n#log .message { border-width: 0 0 0 ${c.bw*2}px; background-image: linear-gradient(120deg, transparent 40%, ${rgba(c.nameBg,40)} 75%, ${rgba(c.glow,55)}); }\n`;
+ if(c.shape=='galleta'){
+  const chips=[[8,12],[31,90],[52,10],[73,88],[93,70],[3,68]].map(([x,y])=>`radial-gradient(circle at ${x}% ${y}%, #4a2410 0 5px, #6b3a1c 6px, transparent 7px)`).join(', ');
+  const bite=[['100% 0',20],['calc(100% - 24px) 0',11],['100% 24px',11]].map(([p,r])=>`radial-gradient(circle at ${p}, transparent ${r}px, #000 ${r+1}px)`).join(', ');
+  out+=`#log .message { padding: 14px 36px 14px 20px; background-image: ${chips}, radial-gradient(ellipse, rgba(255,230,170,.5), transparent 70%); box-shadow: inset 0 0 14px 4px ${c.glow}; -webkit-mask: ${bite}; -webkit-mask-composite: source-in; mask: ${bite}; mask-composite: intersect; }\n`;
+ }
+ if(c.fx=='migas'){
+  out+=`.fx i:nth-child(n) { left: auto; bottom: auto; top: 2em; width: 6px; height: 5px; border-radius: 2px; background: ${c.msgBg}; box-shadow: inset -2px -1px 0 ${c.glow}; animation: miga 1.8s ease-in infinite; }\n${[6,18,11,24,2].map((x,i)=>`.fx i:nth-child(${i+1}) { right: ${x}px; animation-delay: ${i*.35}s; }`).join('\n')}\n`;
+  k.miga='0%{opacity:0}15%{opacity:1}100%{opacity:0;transform:translate(8px,40px) rotate(200deg)}';
+ }
+ if(c.shape=='rebelde'){
+  out+=`#log>div { filter: drop-shadow(6px 5px 0 ${c.glow}); }
+#log .meta { border-color: ${c.glow}; border-radius: 0; transform: rotate(-5deg) skewX(-8deg); margin-left: 4px; margin-bottom: -2px; }
+#log .message { isolation: isolate; border: 0; box-shadow: none; padding: 16px 32px 16px 38px; background: ${c.border}; clip-path: polygon(0 62%, 18px 40%, 15px 6%, 100% 0, calc(100% - 16px) 100%, 20px 92%, 22px 66%); }
+#log .message::before { content: ''; position: absolute; inset: 0; z-index: -1; background: ${c.msgBg}; clip-path: polygon(9px 56%, 22px 43%, 20px 14%, calc(100% - 10px) 8%, calc(100% - 20px) 90%, 25px 83%, 27px 58%); }\n`;
+ }
+ const used=out.replace(/content:[^;]*;/g,'');
+ if(c.boxfx=='inclinar')k.inclinar='0%,100%{transform:perspective(500px) rotateY(-9deg)}50%{transform:perspective(500px) rotateY(9deg)}';
+ if(c.shape=='bloque'){
+  const d=[1,2,3,4,5,6,7].map(i=>`${i}px ${i}px 0 ${c.border}`).join(',');
+  out+=`#log .message { box-shadow: ${d}, 10px 12px 10px rgba(0,0,0,.5); text-shadow: 1px 1px 0 #000, 2px 2px 0 #000; }\n#log .meta { box-shadow: 3px 3px 0 ${c.border}, 4px 4px 0 #000; text-shadow: 1px 1px 0 #000, 2px 2px 0 #000; }\n`;
+ }
+ if(c.fx=='cubo'){
+  const t='rotateX(-25deg) rotateY(var(--a)) rotateX(var(--b)) translateZ(9px)';
+  out+=`.fx i { --a: 0deg; --b: 0deg; }\n.fx i:nth-child(n) { left: auto; right: 14px; top: 4px; bottom: auto; width: 18px; height: 18px; opacity: 1; border: 1px solid #000; backface-visibility: hidden; animation: cubo 3s linear infinite; }\n${['#e4202e','#14a44d','#1c4fd6','#ffd500','#ff8a00'].map((col,i)=>`.fx i:nth-child(${i+1}) { background: ${col}; --a: ${i<4?i*90:0}deg;${i==4?' --b: 90deg;':''} animation-delay: 0s; }`).join('\n')}\n`;
+  k.cubo=`from{transform:perspective(200px) ${t}}to{transform:perspective(200px) ${t.replace('var(--a)','calc(var(--a) + 360deg)')}}`;
+ }
+ if(c.shape=='hud'){
+  out+=`#log .name { text-transform: uppercase; letter-spacing: 1px; font-size: 1.2em; text-shadow: 2px 2px 0 #000; }
+#log .message { padding-top: 64px; border-style: outset; box-shadow: 0 0 0 3px #000; text-shadow: 2px 2px 0 #000; background-image: repeating-conic-gradient(rgba(0,0,0,.22) 0 25%, transparent 0 50%); background-size: 6px 6px; }
+#log .message::before { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 54px; border-bottom: 4px solid ${c.border}; background: linear-gradient(#0a0505, #0a0505) center / 36px 18px no-repeat, repeating-linear-gradient(90deg, rgba(0,0,0,.4) 0 3px, transparent 3px 24px), conic-gradient(from -81deg, #2a2320 0 162deg, #7a4a28 0 180deg, #54483a 0 342deg, #63391e 0); }
+#log .message::after { content: '+'; position: absolute; left: 50%; top: 12px; transform: translateX(-50%); color: #3dff3d; font-size: 1.4em; line-height: 1; }\n`;
+ }
+ if(c.fx=='fuego'){
+  out+=`#log .meta { display: block; width: fit-content; height: 2em; overflow: hidden; margin-bottom: 0; }
+.fx { top: calc(2em + ${c.bw}px); bottom: auto; left: ${c.bw}px; right: ${c.bw}px; height: 50px; overflow: hidden; }
+.fx i:nth-child(n) { position: absolute; opacity: 1; animation-delay: 0s; }
+.fx i:nth-child(1) { z-index: 1; left: 50%; top: 20px; bottom: auto; width: 10px; height: 10px; margin-left: -5px; background: #fff3a0; box-shadow: 0 0 0 3px ${c.glow}, 0 0 0 5px #b30000; animation: bola 1.8s steps(7) infinite; }
+.fx i:nth-child(n+2):nth-child(-n+4) { left: 0; top: 0; width: 100%; height: 100%; border: solid #1b0f08; border-width: 3px 14px; animation: avanzar 1.5s cubic-bezier(.5,0,1,1) infinite; }
+.fx i:nth-child(3) { animation-delay: -.5s; }
+.fx i:nth-child(4) { animation-delay: -1s; }
+.fx i:nth-child(5) { z-index: 2; left: 50%; bottom: 0; width: 18px; height: 22px; margin-left: -9px; background: linear-gradient(90deg, #222 20%, #999 20% 45%, #111 45% 55%, #999 55% 80%, #222 80%); border-bottom: 8px solid #b9774a; animation: arma .6s ease-in-out infinite; }
+.fx::after { content: ''; position: absolute; z-index: 1; left: 50%; bottom: 14px; width: 26px; height: 20px; margin-left: -13px; background: radial-gradient(#fff 20%, #ffd000 40%, ${c.glow} 60%, transparent 70%); opacity: 0; animation: disparo 1.8s steps(1) infinite; }\n`;
+  k.bola='0%{opacity:1;transform:scale(.2)}90%{opacity:1;transform:scale(2)}100%{opacity:0;transform:scale(2.4)}';
+  k.avanzar='0%{opacity:0;transform:scale(.08,.3)}30%{opacity:.8}100%{opacity:.9;transform:scale(1.15)}';
+  k.arma='0%,100%{transform:translate(-6px,4px)}25%,75%{transform:translate(0,0)}50%{transform:translate(6px,4px)}';
+  k.disparo='0%{opacity:1}8%{opacity:0}50%{opacity:1}58%{opacity:0}';
+ }
+ for(const n in k)if(new RegExp('animation: [^;]*\\b'+n+'\\b').test(used))out+=`@keyframes ${n} { ${k[n]} }\n`;
+ return out;
+}
+const item=()=>`    <div data-from="{from}" data-id="{messageId}">
+        <span class="meta" style="color: {color}">
+            <span class="badges"></span>
+            <span class="name">{from}</span>
+        </span>
+        <span class="message">{message}</span>${s.fx!='ninguno'?'\n        <span class="fx"><i></i><i></i><i></i><i></i><i></i></span>':''}
+    </div>`;
+const html=()=>`<!-- item will be appended to this layout -->
 <div id="log" class="sl__chat__layout">
 </div>
 
+<!-- chat item -->
 <script type="text/template" id="chatlist_item">
-  <div data-from="{from}" data-id="{messageId}">
-    <span class="userbox">
-      <span class="badges">
-      </span>
-      <span class="name">{from}</span>
-    </span>
+${item()}
+<\/script>`;
 
-    <span class="messagebox">
-      {message}
-    </span>
-  </div>
-</scr` + `ipt>
-  
-`.trim();
+const MSGS=[['Axelot','¡Hola! Qué bonito quedó el chat ✨','#ff4f9a'],['Ashelotte','GG, esa jugada fue épica','#2e9bff'],['Umi','Saludos desde México 💜','#9b59ff'],['Umidachi','visita el canal de axelotvt','#e67e22'],['VoxBrew','¡Ya llegó el café al stream! ☕','#2eaa6b']];
+let n=0;
+const fill=()=>{const [f,m,col]=MSGS[n++%MSGS.length];return item().replace(/{from}/g,f).replace('{messageId}',n).replace('{message}',m).replace('{color}',col)};
+function render(){
+ n=0;
+ $('view').srcdoc=`<style>${css().replace('{message_hide_delay}','600s')}</style><div id="log">${fill()}${fill()}${fill()}</div>`;
+ $('out-html').value=html();$('out-css').value=css();
+ document.querySelectorAll('[data-k]').forEach(e=>{e.type=='checkbox'?e.checked=s[e.dataset.k]:e.value=s[e.dataset.k]});
+}
+function send(){const log=$('view').contentDocument?.getElementById('log');if(!log)return;log.insertAdjacentHTML('beforeend',fill());while(log.children.length>5)log.firstElementChild.remove()}
 
-  downloadFile("html.txt", html);
-};
+const lab=(t,el)=>`<label>${t}${el}</label>`;
+$('controls').innerHTML=Object.entries(COLORS).map(([k,t])=>lab(t,`<input type="color" data-k="${k}">`)).join('')
+ +Object.entries(OPT).map(([k,[t,o]])=>lab(t,`<select data-k="${k}">${o.map(v=>`<option>${v}</option>`).join('')}</select>`)).join('')
+ +Object.entries(RANGES).map(([k,[t,a,b]])=>lab(t,`<input type="range" data-k="${k}" min="${a}" max="${b}">`)).join('')
+ +lab('Adorno junto al nombre','<input data-k="deco" size="4" maxlength="4">')
+ +lab('Usar color de Twitch en el nombre','<input type="checkbox" data-k="twitch">')
+ +lab('Ocultar mensajes (según Streamlabs)','<input type="checkbox" data-k="hide">');
+let timer;
+$('controls').addEventListener('input',e=>{const t=e.target,k=t.dataset.k;s[k]=t.type=='checkbox'?t.checked:t.type=='range'?+t.value:k=='deco'?t.value.replace(/['"\\<>{}]/g,''):t.value;clearTimeout(timer);timer=setTimeout(render,200)});
+for(const name in PRESETS){const b=document.createElement('button');b.textContent=name;b.onclick=()=>{Object.assign(s,{bw:2},PRESETS[name]);document.querySelectorAll('#presets button').forEach(x=>x.classList.toggle('on',x==b));render()};$('presets').append(b)}
+$('presets').firstChild.classList.add('on');
+
+let downloads=null;
+window.claude?.use?.('downloads').then(d=>downloads=d);
+for(const [id,title,file] of [['html','HTML','chat.html'],['css','CSS','chat.css']]){
+ const d=document.createElement('div');
+ d.innerHTML=`<div class="row"><button class="main">Copiar ${title}</button><button>Descargar ${file}</button></div><textarea id="out-${id}" readonly aria-label="Código ${title}"></textarea>`;
+ $('outs').append(d);
+ const [copy,save]=d.querySelectorAll('button'),ta=d.querySelector('textarea');
+ copy.onclick=async()=>{try{await navigator.clipboard.writeText(ta.value);$('status').textContent=title+' copiado.'}catch{ta.select();$('status').textContent='Código seleccionado: pulsa Ctrl+C.'}};
+ save.onclick=async()=>{try{
+  if(downloads)await downloads.save({filename:file,data:ta.value});
+  else{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([ta.value]));a.download=file;a.click()}
+ }catch{$('status').textContent='No se pudo descargar. Usa el botón de copiar.'}};
+}
+$('add').onclick=send;$('replay').onclick=render;
+setInterval(()=>{if(!document.hidden)send()},3500);
+render();
 </script>
-
 </body>
 </html>
